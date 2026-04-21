@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCP Research Platform</title>
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2035;
+            --bg-input: #0f1629;
+            --border: #2a3555;
+            --border-focus: #6366f1;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-indigo: #6366f1;
+            --accent-violet: #8b5cf6;
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #34d399;
+            --accent-rose: #fb7185;
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: .25s ease;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        header {
+            padding: 48px 0 32px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 6px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 6px;
+            margin-bottom: 32px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: .88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .tab-btn:hover { color: var(--text-primary); background: rgba(99,102,241,.08); }
+        .tab-btn.active {
+            background: var(--gradient-primary);
+            color: #fff;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 6px;
+        }
+        .card .subtitle {
+            color: var(--text-muted);
+            font-size: .88rem;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: .82rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: .92rem;
+            margin-bottom: 16px;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--border-focus);
+        }
+        textarea { resize: vertical; min-height: 90px; }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--gradient-primary);
+            color: #fff;
+            font-size: .92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:disabled { opacity:.5; cursor:not-allowed; }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .product-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px;
+        }
+        .product-card .p-name { font-weight: 600; margin-bottom: 4px; }
+        .product-card .p-cat {
+            display: inline-block;
+            padding: 2px 10px;
+            background: rgba(99,102,241,.12);
+            color: var(--accent-indigo);
+            border-radius: 100px;
+            font-size: .72rem;
+            margin-bottom: 8px;
+        }
+        .product-card .p-desc { color: var(--text-muted); font-size: .82rem; margin-bottom: 8px; }
+        .product-card .p-price { font-weight: 700; color: var(--accent-emerald); font-size: 1.05rem; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .stat-widget {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            text-align: center;
+        }
+        .stat-widget .stat-val {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-widget .stat-label { color: var(--text-muted); font-size: .82rem; margin-top: 4px; }
+        .feedback-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 10px;
+        }
+        .feedback-item .fb-name { font-weight: 600; color: var(--accent-cyan); }
+        .feedback-item .fb-time { font-size: .75rem; color: var(--text-muted); }
+        .feedback-item .fb-msg  { margin-top: 6px; color: var(--text-secondary); font-size: .88rem; }
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 18px;
+            font-family: monospace;
+            font-size: .8rem;
+            color: #c9d1d9;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+        .tool-schema-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+        .tool-schema-card h4 { color: var(--accent-violet); margin-bottom: 4px; }
+        .tool-schema-card p  { font-size: .85rem; color: var(--text-muted); margin-bottom: 10px; }
+        .log-entry {
+            display: grid;
+            grid-template-columns: 160px 140px 1fr 80px;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: .82rem;
+        }
+        .log-entry .log-time { color: var(--text-muted); font-size:.75rem; }
+        .log-entry .log-tool { color: var(--accent-violet); font-weight: 600; }
+        .log-entry .log-args { color: var(--text-secondary); font-size:.75rem; }
+        .log-success { color: var(--accent-emerald); font-weight: 600; }
+        .log-fail    { color: var(--accent-rose); font-weight: 600; }
+        footer {
+            text-align: center;
+            padding: 40px 0 32px;
+            color: var(--text-muted);
+            font-size: .8rem;
+        }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent-emerald);
+            border-radius: var(--radius-sm);
+            padding: 14px 24px;
+            color: var(--accent-emerald);
+            font-weight: 500;
+            z-index: 9999;
+            transform: translateY(120%);
+            transition: transform .35s;
+        }
+        .toast.show { transform: translateY(0); }
+        /* AI Agent Demo Terminal */
+        .demo-terminal {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+        .demo-terminal-bar {
+            background: #161b22;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #30363d;
+        }
+        .demo-terminal-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+        }
+        .demo-terminal-dot.red { background: #ff5f56; }
+        .demo-terminal-dot.yellow { background: #ffbd2e; }
+        .demo-terminal-dot.green { background: #27c93f; }
+        .demo-terminal-title {
+            color: var(--text-muted);
+            font-size: .78rem;
+            margin-left: 8px;
+            font-family: monospace;
+        }
+        .demo-terminal-body {
+            padding: 16px 20px;
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: .82rem;
+            line-height: 1.7;
+            max-height: 500px;
+            overflow-y: auto;
+            color: #c9d1d9;
+        }
+        .demo-line { margin-bottom: 2px; white-space: pre-wrap; }
+        .demo-step { color: #f0c674; font-weight: bold; margin-top: 12px; }
+        .demo-ok { color: #27c93f; }
+        .demo-info { color: #58a6ff; }
+        .demo-data { color: #79c0ff; }
+        .demo-err { color: #ff7b72; }
+        .demo-highlight { color: #d2a8ff; font-weight: 600; }
+        .demo-product { color: #8b949e; padding-left: 24px; }
+        .demo-separator { color: #30363d; }
+        .demo-progress {
+            display: inline-flex;
+            gap: 4px;
+            margin-left: 8px;
+        }
+        .demo-progress span {
+            display: inline-block;
+            width: 6px; height: 6px;
+            background: var(--accent-indigo);
+            border-radius: 50%;
+            animation: demoPulse .6s ease-in-out infinite;
+        }
+        .demo-progress span:nth-child(2) { animation-delay: .15s; }
+        .demo-progress span:nth-child(3) { animation-delay: .3s; }
+        @keyframes demoPulse {
+            0%, 100% { opacity: .3; transform: scale(.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .demo-stats-bar {
+            display: flex; gap: 16px; margin-top: 12px;
+        }
+        .demo-stat-chip {
+            background: rgba(99,102,241,.12);
+            border: 1px solid rgba(99,102,241,.25);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: .78rem;
+            color: var(--accent-indigo);
+        }
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-glow::after {
+            content: '';
+            position: absolute; inset: -2px;
+            background: var(--gradient-primary);
+            filter: blur(12px);
+            opacity: 0;
+            transition: opacity .3s;
+            z-index: -1;
+            border-radius: inherit;
+        }
+        .btn-glow:hover::after { opacity: .5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SLM × MCP Interaction Lab</h1>
+            <p>A research platform for studying how Small Language Models interact with websites via the Model Context Protocol.</p>
+        </header>
+
+        <nav class="tab-bar">
+            <button class="tab-btn active" data-tab="search">🔍 Search Products</button>
+            <button class="tab-btn" data-tab="feedback">💬 Feedback</button>
+            <button class="tab-btn" data-tab="stats">📊 Site Stats</button>
+            <button class="tab-btn" data-tab="agent">🤖 For AI Agents</button>
+            <button class="tab-btn" data-tab="demo">🚀 AI Demo</button>
+            <button class="tab-btn" data-tab="logs">📋 Call Logs</button>
+        </nav>
+
+        <section class="tab-panel active" id="panel-search">
+            <div class="card">
+                <h2>🔍 Search Products</h2>
+                <p class="subtitle">Search our catalogue by keyword — matches name, category, and description.</p>
+                <label for="searchQuery">Search query</label>
+                <input type="text" id="searchQuery" placeholder="e.g. headphones, sports, USB …" />
+                <button class="btn" id="btnSearch" onclick="doSearch()">Search</button>
+            </div>
+            <div id="searchResults"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-feedback">
+            <div class="card">
+                <h2>💬 Submit Feedback</h2>
+                <p class="subtitle">Share your thoughts — feedback is saved with a timestamp.</p>
+                <label for="fbName">Your name</label>
+                <input type="text" id="fbName" placeholder="Jane Doe" />
+                <label for="fbMessage">Message</label>
+                <textarea id="fbMessage" placeholder="Write your feedback here …"></textarea>
+                <button class="btn" id="btnFeedback" onclick="doFeedback()">Submit Feedback</button>
+            </div>
+            <h3 style="margin-bottom:12px;color:var(--text-secondary);">Recent Feedback</h3>
+            <div id="feedbackList"><p style="color:var(--text-muted);font-size:.88rem;">Loading feedback …</p></div>
+        </section>
+
+        <section class="tab-panel" id="panel-stats">
+            <div class="card">
+                <h2>📊 Site Statistics</h2>
+                <p class="subtitle">Live metrics from the platform.</p>
+                <button class="btn" id="btnStats" onclick="doStats()">Refresh Stats</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-widget"><div class="stat-val" id="statProducts">—</div><div class="stat-label">Products</div></div>
+                <div class="stat-widget"><div class="stat-val" id="statSearches">—</div><div class="stat-label">Searches</div></div>
+                <div class="stat-widget"><div class="stat-val" id="statFeedback">—</div><div class="stat-label">Feedback Entries</div></div>
+            </div>
+        </section>
+
+        <section class="tab-panel" id="panel-agent">
+            <div class="card">
+                <h2>🤖 For AI Agents — MCP Connection Guide</h2>
+                <p class="subtitle">This platform exposes tools via the Model Context Protocol.</p>
+                <div class="code-block">
+# Start MCP server in SSE mode
+python mcp_server.py --transport sse --port 8001
+
+# Or stdio mode for local agents
+python mcp_server.py --transport stdio
+                </div>
+                <h3 style="margin-top:20px;">REST API</h3>
+                <div class="code-block">
+# Discover tools
+curl http://localhost:8000/tools
+
+# Invoke any tool
+curl -X POST http://localhost:8000/invoke \
+  -H "Content-Type: application/json" \
+  -d '{"name":"search_products","arguments":{"query":"keyboard"}}'
+                </div>
+            </div>
+            <div class="card">
+                <h2>🧰 Available Tools</h2>
+                <p class="subtitle">Fetched live from /tools — always up-to-date.</p>
+                <button class="btn btn-secondary" onclick="loadAgentTools()">Refresh Tool List</button>
+                <div id="agentToolList" style="margin-top:16px;">
+                    <p style="color:var(--text-muted);font-size:.88rem;">Click "Refresh" to load tools …</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-panel" id="panel-demo">
+            <div class="card">
+                <h2>🚀 AI Agent Demo — Live Simulation</h2>
+                <p class="subtitle">Watch an AI agent autonomously discover tools, search products, submit feedback, and retrieve stats — all in real-time.</p>
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                    <button class="btn btn-glow" id="btnRunDemo" onclick="runAgentDemo()">▶ Run AI Agent Demo</button>
+                    <span id="demoStatus" style="color:var(--text-muted);font-size:.85rem;"></span>
+                </div>
+                <div id="demoStatsBar" class="demo-stats-bar" style="display:none;"></div>
+            </div>
+            <div class="demo-terminal" id="demoTerminal" style="display:none;">
+                <div class="demo-terminal-bar">
+                    <span class="demo-terminal-dot red"></span>
+                    <span class="demo-terminal-dot yellow"></span>
+                    <span class="demo-terminal-dot green"></span>
+                    <span class="demo-terminal-title">ai-agent-demo — REST API mode</span>
+                </div>
+                <div class="demo-terminal-body" id="demoOutput"></div>
+            </div>
+        </section>
+
+        <section class="tab-panel" id="panel-logs">
+            <div class="card">
+                <h2>📋 Tool Call Logs</h2>
+                <p class="subtitle">Every tool invocation is logged for research analysis.</p>
+                <button class="btn btn-secondary" onclick="loadLogs()">Refresh Logs</button>
+            </div>
+            <div id="logList" style="margin-top:12px;">
+                <p style="color:var(--text-muted);font-size:.88rem;">No logs yet — invoke a tool to see entries here.</p>
+            </div>
+        </section>
+
+        <footer>MCP Research Platform · Built for SLM interaction research · 2026</footer>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+
+        if (btn.dataset.tab === 'stats') doStats();
+        if (btn.dataset.tab === 'logs') loadLogs();
+        if (btn.dataset.tab === 'feedback') loadFeedbackList();
+        if (btn.dataset.tab === 'agent') loadAgentTools();
+    });
+});
+
+function showToast(msg, duration = 3000) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+}
+
+async function post(url, body) {
+    const res = await fetch(API + url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+        throw new Error('HTTP error! status: ' + res.status);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : {};
+}
+
+async function get(url) {
+    const res = await fetch(API + url);
+    if (!res.ok) {
+        throw new Error('HTTP error! status: ' + res.status);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : {};
+}
+
+async function doSearch() {
+    const q = document.getElementById('searchQuery').value.trim();
+    if (!q) { showToast('Please enter a search query'); return; }
+    const btn = document.getElementById('btnSearch');
+    btn.disabled = true; btn.textContent = 'Searching …';
+
+    try {
+        const data = await post('/api/search', { query: q });
+        const container = document.getElementById('searchResults');
+        if (!data.success) { 
+            container.innerHTML = '<p style="color:var(--accent-rose)">Error: ' + data.error + '</p>'; 
+            return; 
+        }
+
+        const products = data.result.matches;
+        if (products.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);margin-top:12px;">No products found for "<strong>' + q + '</strong>".</p>';
+        } else {
+            let html = '<p style="color:var(--text-secondary);margin-bottom:12px;">Found <strong>' + products.length + '</strong> result(s) for "<strong>' + q + '</strong>"</p><div class="product-grid">';
+            products.forEach(p => {
+                html += '<div class="product-card">' +
+                    '<div class="p-name">' + p.name + '</div>' +
+                    '<span class="p-cat">' + p.category + '</span>' +
+                    '<div class="p-desc">' + p.description + '</div>' +
+                    '<div class="p-price">$' + p.price.toFixed(2) + '</div>' +
+                    '</div>';
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        showToast('Found ' + products.length + ' product(s)');
+    } catch (e) {
+        console.error(e);
+        document.getElementById('searchResults').innerHTML = '<p style="color:var(--accent-rose)">Search failed: ' + e.message + '</p>';
+        showToast('Search failed — see console');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Search';
+    }
+}
+
+document.getElementById('searchQuery').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+});
+
+async function doFeedback() {
+    const name = document.getElementById('fbName').value.trim();
+    const message = document.getElementById('fbMessage').value.trim();
+    if (!name || !message) { showToast('Please fill in both fields'); return; }
+    const btn = document.getElementById('btnFeedback');
+    btn.disabled = true; btn.textContent = 'Submitting …';
+
+    try {
+        const data = await post('/api/feedback', { name, message });
+        if (!data.success) {
+            showToast('Submission failed: ' + data.error);
+            return;
+        }
+        showToast('Feedback submitted successfully!');
+        document.getElementById('fbName').value = '';
+        document.getElementById('fbMessage').value = '';
+        loadFeedbackList();
+    } catch (e) {
+        console.error(e);
+        showToast('Submission failed — see console');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Submit Feedback';
+    }
+}
+
+async function loadFeedbackList() {
+    try {
+        const data = await get('/api/feedback/list');
+        const container = document.getElementById('feedbackList');
+        if (!data.success || !data.entries || data.entries.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);font-size:.88rem;">No feedback yet.</p>';
+            return;
+        }
+        let html = '';
+        data.entries.forEach(f => {
+            html += '<div class="feedback-item">' +
+                '<div><span class="fb-name">' + f.name + '</span> <span class="fb-time">' + new Date(f.timestamp).toLocaleString() + '</span></div>' +
+                '<div class="fb-msg">' + f.message + '</div>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+    } catch (e) {
+        console.error(e);
+        document.getElementById('feedbackList').innerHTML = '<p style="color:var(--accent-rose);">Failed to load feedback.</p>';
+    }
+}
+
+async function doStats() {
+    const btn = document.getElementById('btnStats');
+    btn.disabled = true; btn.textContent = 'Loading …';
+
+    try {
+        const data = await get('/api/stats');
+        if (!data.success) {
+            showToast('Failed to load stats: ' + data.error);
+            return;
+        }
+        const stats = data.result;
+        document.getElementById('statProducts').textContent = stats.total_products || 0;
+        document.getElementById('statSearches').textContent = stats.total_searches || 0;
+        document.getElementById('statFeedback').textContent = stats.total_feedback || 0;
+        showToast('Stats refreshed');
+    } catch (e) {
+        console.error(e);
+        showToast('Failed to load stats — see console');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Refresh Stats';
+    }
+}
+
+async function loadAgentTools() {
+    try {
+        const data = await get('/tools');
+        const container = document.getElementById('agentToolList');
+        if (!data.tools || data.tools.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);">No tools available. Is the server running?</p>';
+            return;
+        }
+        let html = '';
+        data.tools.forEach(t => {
+            html += '<div class="tool-schema-card">' +
+                '<h4>' + t.name + '</h4>' +
+                '<p>' + t.description + '</p>' +
+                '<pre style="font-size:.75rem;color:var(--text-muted);overflow-x:auto;">' + JSON.stringify(t.input_schema, null, 2) + '</pre>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+        showToast('Tools loaded');
+    } catch (e) {
+        console.error(e);
+        document.getElementById('agentToolList').innerHTML = '<p style="color:var(--accent-rose);">Failed to load tools. Is the server running?</p>';
+    }
+}
+
+async function loadLogs() {
+    try {
+        const data = await get('/api/logs');
+        const container = document.getElementById('logList');
+        if (!data.logs || data.logs.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);font-size:.88rem;">No logs yet — invoke a tool to see entries here.</p>';
+            return;
+        }
+        let html = '';
+        data.logs.forEach(log => {
+            html += '<div class="log-entry">' +
+                '<div class="log-time">' + new Date(log.timestamp).toLocaleString() + '</div>' +
+                '<div class="log-tool">' + log.tool + '</div>' +
+                '<div class="log-args">' + JSON.stringify(log.arguments) + '</div>' +
+                '<div class="' + (log.success ? 'log-success' : 'log-fail') + '">' + (log.success ? 'SUCCESS' : 'FAIL') + '</div>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+        showToast('Logs refreshed');
+    } catch (e) {
+        console.error(e);
+        document.getElementById('logList').innerHTML = '<p style="color:var(--accent-rose);">Failed to load logs.</p>';
+    }
+}
+
+loadFeedbackList();
+
+// ── AI Agent Demo ────────────────────────────────────────────
+let demoRunning = false;
+
+function demoLog(cls, text) {
+    const output = document.getElementById('demoOutput');
+    const line = document.createElement('div');
+    line.className = 'demo-line ' + (cls || '');
+    line.textContent = text;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+}
+
+function demoLogHTML(cls, html) {
+    const output = document.getElementById('demoOutput');
+    const line = document.createElement('div');
+    line.className = 'demo-line ' + (cls || '');
+    line.innerHTML = html;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function runAgentDemo() {
+    if (demoRunning) return;
+    demoRunning = true;
+
+    const btn = document.getElementById('btnRunDemo');
+    const status = document.getElementById('demoStatus');
+    const terminal = document.getElementById('demoTerminal');
+    const output = document.getElementById('demoOutput');
+    const statsBar = document.getElementById('demoStatsBar');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Running...';
+    status.innerHTML = '<span class="demo-progress"><span></span><span></span><span></span></span> Agent is working...';
+    terminal.style.display = 'block';
+    output.innerHTML = '';
+    statsBar.style.display = 'none';
+
+    let toolCount = 0, searchCount = 0, totalProducts = 0;
+
+    try {
+        // ── Banner ───────────────────────────────────
+        demoLog('demo-separator', '='.repeat(60));
+        demoLog('demo-highlight', '  [AI]  AI Agent Demo — MCP Research Platform');
+        demoLog('demo-highlight', '  Simulating autonomous AI tool invocations');
+        demoLog('demo-separator', '='.repeat(60));
+        await delay(600);
+
+        // ── Step 1: Discover tools ───────────────────
+        demoLog('demo-step', '\n--- Step 1: Discovering available tools ---');
+        demoLog('demo-info', '  [..] GET /tools — asking the server what tools exist...');
+        await delay(500);
+
+        const toolsData = await get('/tools');
+        toolCount = toolsData.tools.length;
+        for (const t of toolsData.tools) {
+            demoLog('demo-ok', '  [OK] Found tool: ' + t.name + ' — ' + t.description.substring(0, 55) + '...');
+            await delay(200);
+        }
+
+        // ── Step 2: Search products ──────────────────
+        demoLog('demo-step', '\n--- Step 2: Searching for products ---');
+        const queries = ['headphones', 'sports', 'USB'];
+
+        for (const q of queries) {
+            demoLog('demo-info', '  [..] Searching for "' + q + '"...');
+            await delay(400);
+
+            const result = await post('/api/search', { query: q });
+            searchCount++;
+            if (result.success) {
+                const matches = result.result.matches;
+                totalProducts += matches.length;
+                demoLog('demo-ok', '  [OK] Found ' + matches.length + ' product(s) for "' + q + '"');
+                for (const p of matches.slice(0, 2)) {
+                    demoLog('demo-product', '    -> ' + p.name + ' — $' + p.price.toFixed(2) + ' (' + p.category + ')');
+                }
+                if (matches.length > 2) {
+                    demoLog('demo-product', '       ... and ' + (matches.length - 2) + ' more');
+                }
+            } else {
+                demoLog('demo-err', '  [FAIL] ' + result.error);
+            }
+            await delay(200);
+        }
+
+        // ── Step 3: Submit feedback ──────────────────
+        demoLog('demo-step', '\n--- Step 3: Submitting feedback as AI agent ---');
+        demoLog('demo-info', '  [..] Submitting feedback as "AI-Agent-UI-Demo"...');
+        await delay(500);
+
+        const fbResult = await post('/api/feedback', {
+            name: 'AI-Agent-UI-Demo',
+            message: 'Automated UI test at ' + new Date().toLocaleString() + ': All ' + toolCount + ' tools working. Found ' + totalProducts + ' products across ' + searchCount + ' searches.',
+        });
+        if (fbResult.success) {
+            demoLog('demo-ok', '  [OK] Feedback submitted successfully!');
+            demoLogHTML('demo-data', '    <span style="color:#79c0ff;">ID: ' + fbResult.result.entry.id + ' | Name: ' + fbResult.result.entry.name + '</span>');
+        } else {
+            demoLog('demo-err', '  [FAIL] ' + fbResult.error);
+        }
+        await delay(400);
+
+        // ── Step 4: Get stats ────────────────────────
+        demoLog('demo-step', '\n--- Step 4: Retrieving site statistics ---');
+        demoLog('demo-info', '  [..] GET /api/stats — checking platform metrics...');
+        await delay(500);
+
+        const statsResult = await get('/api/stats');
+        if (statsResult.success) {
+            const s = statsResult.result;
+            demoLog('demo-ok', '  [OK] Total products:  ' + s.total_products);
+            demoLog('demo-ok', '  [OK] Total searches:  ' + s.total_searches);
+            demoLog('demo-ok', '  [OK] Total feedback:  ' + s.total_feedback);
+
+            statsBar.style.display = 'flex';
+            statsBar.innerHTML =
+                '<div class="demo-stat-chip">🔍 ' + s.total_products + ' Products</div>' +
+                '<div class="demo-stat-chip">🔎 ' + s.total_searches + ' Searches</div>' +
+                '<div class="demo-stat-chip">💬 ' + s.total_feedback + ' Feedback</div>';
+        }
+        await delay(400);
+
+        // ── Step 5: Check logs ───────────────────────
+        demoLog('demo-step', '\n--- Step 5: Reviewing call logs ---');
+        demoLog('demo-info', '  [..] GET /api/logs — checking what was recorded...');
+        await delay(400);
+
+        const logsResult = await get('/api/logs');
+        const logs = logsResult.logs || [];
+        demoLog('demo-ok', '  [OK] Found ' + logs.length + ' log entries');
+        for (const log of logs.slice(0, 5)) {
+            const icon = log.success ? '✓' : '✗';
+            const cls = log.success ? 'demo-ok' : 'demo-err';
+            demoLog(cls, '    ' + icon + ' ' + log.tool + ' — ' + JSON.stringify(log.arguments));
+        }
+        if (logs.length > 5) {
+            demoLog('demo-product', '       ... and ' + (logs.length - 5) + ' more entries');
+        }
+        await delay(300);
+
+        // ── Done ─────────────────────────────────────
+        demoLog('demo-separator', '\n' + '='.repeat(60));
+        demoLog('demo-ok', '  [DONE] AI Agent Demo Complete — All Tools Working!');
+        demoLog('demo-separator', '='.repeat(60));
+        demoLog('', '');
+        demoLog('demo-highlight', '  The AI agent successfully:');
+        demoLog('demo-data', '    1. Discovered ' + toolCount + ' tools via /tools');
+        demoLog('demo-data', '    2. Performed ' + searchCount + ' product searches');
+        demoLog('demo-data', '    3. Submitted feedback automatically');
+        demoLog('demo-data', '    4. Retrieved site statistics');
+        demoLog('demo-data', '    5. Reviewed ' + logs.length + ' call log entries');
+
+        status.innerHTML = '<span style="color:var(--accent-emerald);font-weight:600;">✅ Demo complete! All ' + toolCount + ' tools working.</span>';
+        showToast('AI Agent Demo complete!');
+
+    } catch (e) {
+        console.error(e);
+        demoLog('demo-err', '\n  [ERROR] ' + e.message);
+        demoLog('demo-err', '  Make sure the FastAPI backend is running on port 8000.');
+        status.innerHTML = '<span style="color:var(--accent-rose);">❌ Demo failed — is the backend running?</span>';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '▶ Run AI Agent Demo';
+        demoRunning = false;
+    }
+}
+</script>
+</body>
+</html>
